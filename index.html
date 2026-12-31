@@ -21,17 +21,16 @@
 <button type="button" class="brand" id="flip"><svg viewBox="0 0 44 40" aria-hidden="true"><g transform="rotate(-29 22 20)" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="22" cy="20" rx="23" ry="5.8"/><circle cx="22" cy="20" r="14.2" fill="#0a101c"/><path d="M0 21Q5 27 23 26T44 20"/><path d="M12 18c1-6 4-9 10-9"/></g></svg><span id="brandName">PlEvPy</span>
 <span class="flipHint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4 3 8l4 4M3 8h13a5 5 0 0 1 5 5M17 20l4-4-4-4m4 4H8a5 5 0 0 1-5-5"/></svg><span id="flipLabel">Flip to PlEvJS</span></span></button>
 <nav class="pyOnly" aria-label="PlEvPy"><a href="#lab">Cooling lab</a><a href="#evolution">Evolution</a><a href="#puzzle"><span>Boundary&nbsp;</span>Puzzle</a><a href="#case"><span>Research&nbsp;</span>Notes</a></nav>
-<nav class="jsOnly" aria-label="PlEvJS"><a href="#live">Live solver</a><a href="#evolution-js">Evolution</a><a href="#compare">Comparison</a><a href="#method">Method</a></nav>
+<nav class="jsOnly" aria-label="PlEvJS"><a href="#live">Cooling lab</a><a href="#evolution-js">Evolution</a><a href="#puzzle"><span>Boundary&nbsp;</span>Puzzle</a><a href="#case"><span>Research&nbsp;</span>Notes</a></nav>
 <a class="codeLink jsOnly" href="web/plevjs.js"><svg><use href="#codeIcon"/></svg> JS <span>source</span></a>
 <a class="codeLink pyOnly" href="#modern"><svg><use href="#codeIcon"/></svg> Python <span>code</span></a>
 </div></header>
 <main class="wrap">
 <noscript>Enable JavaScript for the interactive lab. All profiles are stored locally. Read the <a href="README.md">project guide</a> for the Python examples.</noscript>
 <div id="lab" class="view">
-<div class="intro"><div class="pyOnly"><h1>How does a giant planet cool?</h1>
-<p>Change the starlight. Watch where gas carries heat upward and where radiation takes over.</p></div>
-<div class="jsOnly"><h1>Where does convection begin?</h1>
-<p>Move the slider to solve the atmosphere in JavaScript. Compare the result with Python below.</p></div>
+<div class="intro"><div><h1>How does a giant planet cool?</h1>
+<p class="pyOnly">Change the starlight. Watch where gas carries heat upward and where radiation takes over.</p>
+<p class="jsOnly">Change the starlight. Watch where gas carries heat upward and where radiation takes over. Solved live in JavaScript.</p></div>
 <button id="reset" class="subtle"><svg><use href="#back"/></svg>Reset</button></div>
 <div class="instrument">
 <div class="world">
@@ -187,7 +186,7 @@
 <p>The <a href="web/planet.cjs">procedural illustration</a> is decorative. Charts show model output. <a href="https://github.com/dsspiegel/plevpyjs">View the repository</a>.</p></section>
 </article></div>
 </main>
-<footer class="wrap"><span class="pyOnly">PlEvPy &nbsp; · &nbsp; PLanet EVolution with PYthon</span><span class="jsOnly">PlEvJS &nbsp; · &nbsp; Browser atmosphere solver</span><span> <a href="#credits">Credits &amp; sources</a></span></footer>
+<footer class="wrap"><span class="pyOnly">PlEvPy &nbsp; · &nbsp; PLanet EVolution with PYthon</span><span class="jsOnly">PlEvJS &nbsp; · &nbsp; PLanet EVolution in JavaScript</span><span> <a href="#credits">Credits &amp; sources</a></span></footer>
 <script src="web/models.js"></script>
 <script src="web/plevjs.js"></script>
 <script src="web/tracks.js"></script>

@@ -289,13 +289,14 @@ function showPage(id,nextLive){
  document.body.dataset.face=live?'js':'py';
  $('brandName').textContent=live?'PlEvJS':'PlEvPy';
  $('flipLabel').textContent=live?'Flip to PlEvPy':'Flip to PlEvJS';
- document.title=live?'PlEvJS • Live atmosphere solver':'PlEvPy • Planet cooling lab';
+ document.title=(live?'PlEvJS':'PlEvPy')+' • Planet cooling lab';
  active=id==='evolution'||id==='evolution-js'?'evolution':notes.some(n=>n.id===id)?'notes':id==='puzzle'?'puzzle':'lab';
  for(const area of ['notes','puzzle','lab','evolution'])$(area).hidden=active!==area;
  notes.forEach(n=>n.hidden=n.id!==id);
+ const liveKey=id==='evolution-js'?'evolution-js':'live';
  document.querySelectorAll('nav a,aside a').forEach(el=>{
    const key=el.getAttribute('href').slice(1);
-   if(key===(live?id:el.closest('nav')?(active==='notes'?'case':active):id))el.setAttribute('aria-current','page');
+   if(key===(live?liveKey:el.closest('nav')?(active==='notes'?'case':active):id))el.setAttribute('aria-current','page');
    else el.removeAttribute('aria-current');
  });
  if(active==='evolution'){
