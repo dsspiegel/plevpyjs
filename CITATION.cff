@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: If you use PlEvPyJS in research, teaching or other published work, please cite it.
+title: PlEvPyJS
+type: software
+authors:
+  - family-names: Spiegel
+    given-names: David S.
+version: 0.2.0.dev0
+date-released: "2026-12-31"
+license: MIT
+repository-code: https://github.com/dsspiegel/plevpyjs
+url: https://dsspiegel.github.io/plevpyjs/
+references:
+  - type: software
+    title: PlEvPy
+    authors:
+      - family-names: Novak
+        given-names: Greg
+      - family-names: Spiegel
+        given-names: David S.
+    repository-code: https://github.com/gnovak/plevpy

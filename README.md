@@ -31,10 +31,18 @@ node tests/thermal.cjs
 
 [Atmospheric grid](build_lab.py) generates 273 columns plus three deliberately rejected profiles. [Cooling histories](build_tracks.py) uses the k = 0.10 slice to evolve 39 trajectories. Run the generators in that order. No external data or unpublished equation-of-state tables are required.
 
-The [Python atmosphere](plevpy/atm.py) uses special functions and the [JavaScript atmosphere](web/plevjs.js) integrates the streams numerically. [Python evolution](plevpy/thermal.py) uses DOP853 for radius. [Browser evolution](web/thermal.js) uses RK4 for inverse radius. The two implementations test consistency within the shared physical assumptions.
+The [Python atmosphere](plevpy/atm.py) uses special functions and the [JavaScript atmosphere](web/plevjs.js) integrates the streams numerically. [Python evolution](plevpy/thermal.py) uses DOP853 for radius. [Browser evolution](web/thermal.js) uses RK4 for inverse radius. The two implementations test consistency within the shared physical assumptions. Both evolution solvers interpolate a flux table with 2 K spacing. Near 129 K, where the detached layer first appears, this can overstate the displayed luminosity by up to 1.7%. The effect on radius is below 0.00003 Jupiter radii.
 
 Reference outputs include the [atmosphere solve log](validation/lab.json), [atmosphere comparison](validation/plevjs.txt), [evolution checks](validation/thermal.txt) and [evolution comparison](validation/thermal-js.txt). JavaScript tests use Node's built-in modules. The decorative [planet illustration](web/planet.cjs) is already included. Only regenerating the illustration requires @napi-rs/canvas.
 
 ## Background and credits
 
 Greg Novak and David S. Spiegel developed the original [PlEvPy](https://github.com/gnovak/plevpy). The two-stream formulation follows [Robinson & Catling (2012)](https://arxiv.org/abs/1209.1833). David Spiegel directed the revival and proposed the reversible interface. OpenAI Codex implemented the modern solvers, site and numerical comparisons. Claude Code checked the illustrative energy and boundary equations. Antigravity tested atmospheric examples with alternative numerical discretizations. AI-assisted checks do not establish physical validity.
+
+## Cite and reuse
+
+If you use PlEvPyJS in research, teaching or other published work, please cite it:
+
+> Spiegel, D. S. (2026). *PlEvPyJS* (version 0.2.0.dev0). https://github.com/dsspiegel/plevpyjs
+
+[CITATION.cff](CITATION.cff) has the same details in machine-readable form. The code is available under the [MIT License](LICENSE).
