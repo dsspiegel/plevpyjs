@@ -5,6 +5,8 @@ type: software
 authors:
   - family-names: Spiegel
     given-names: David S.
+  - family-names: Novak
+    given-names: Greg
 version: 0.2.0.dev0
 date-released: "2026-12-31"
 license: MIT

@@ -43,6 +43,6 @@ Greg Novak and David S. Spiegel developed the original [PlEvPy](https://github.c
 
 If you use PlEvPyJS in research, teaching or other published work, please cite it:
 
-> Spiegel, D. S. (2026). *PlEvPyJS* (version 0.2.0.dev0). https://github.com/dsspiegel/plevpyjs
+> Spiegel, D. S., & Novak, G. (2026). *PlEvPyJS* (version 0.2.0.dev0). https://github.com/dsspiegel/plevpyjs
 
 [CITATION.cff](CITATION.cff) has the same details in machine-readable form. The code is available under the [MIT License](LICENSE).
