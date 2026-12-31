@@ -1,0 +1,14 @@
+v25.6.1 darwin arm64
+web/plevjs.js 36012274d58a96c7f8bd01b8642955a37618f35ee2512fc85508f7122b88cf33
+web/thermal.js 6924b2353acb16129853f1031c91ce979b46fe8f3a9a3fc5997b71ee0d46b90b
+web/tracks.js d35c627d1986292d6b86bf8a4540f5c4b19c93397b11b2fa9e6ecd77c2bfdb3a
+tests/thermal.cjs a446ea99a317629e213daa12e68b81756238eff4a2a19287605e91c949d7febc
+Constant-loss and extrapolation checks passed. RK4 steps 0.0025 and 0.00125 Gyr.
+{ passed: 39, failed: 0, total: 39 } max relative errors R, L, T0 vs Python then half step, passing trajectories [
+  6.960418708068516e-8,
+  0.0000021078153672471345,
+  3.5698214806423323e-7,
+  2.2028593393841334e-9,
+  3.185810648620446e-8,
+  6.620833215009725e-9
+]

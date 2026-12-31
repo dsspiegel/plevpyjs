@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080e19">
+<title>PlEvPy • Planet cooling lab</title>
+<link rel="stylesheet" href="web/lab.css">
+</head>
+<body id="live">
+<svg xmlns="http://www.w3.org/2000/svg" class="defs" aria-hidden="true">
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+<symbol id="back" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol>
+<symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></symbol>
+<symbol id="stack" viewBox="0 0 24 24"><path d="m2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/></symbol>
+<symbol id="codeIcon" viewBox="0 0 24 24"><path d="m6 6-5 6 5 6m12-12 5 6-5 6M14 3l-4 18"/></symbol>
+</svg>
+<header id="top">
+<div class="wrap bar">
+<button type="button" class="brand" id="flip"><svg viewBox="0 0 44 40" aria-hidden="true"><g transform="rotate(-29 22 20)" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="22" cy="20" rx="23" ry="5.8"/><circle cx="22" cy="20" r="14.2" fill="#0a101c"/><path d="M0 21Q5 27 23 26T44 20"/><path d="M12 18c1-6 4-9 10-9"/></g></svg><span id="brandName">PlEvPy</span>
+<span class="flipHint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4 3 8l4 4M3 8h13a5 5 0 0 1 5 5M17 20l4-4-4-4m4 4H8a5 5 0 0 1-5-5"/></svg><span id="flipLabel">Flip to PlEvJS</span></span></button>
+<nav class="pyOnly" aria-label="PlEvPy"><a href="#lab">Cooling lab</a><a href="#evolution">Evolution</a><a href="#puzzle"><span>Boundary&nbsp;</span>Puzzle</a><a href="#case"><span>Research&nbsp;</span>Notes</a></nav>
+<nav class="jsOnly" aria-label="PlEvJS"><a href="#live">Live solver</a><a href="#evolution-js">Evolution</a><a href="#compare">Comparison</a><a href="#method">Method</a></nav>
+<a class="codeLink jsOnly" href="web/plevjs.js"><svg><use href="#codeIcon"/></svg> JS <span>source</span></a>
+<a class="codeLink pyOnly" href="#modern"><svg><use href="#codeIcon"/></svg> Python <span>code</span></a>
+</div></header>
+<main class="wrap">
+<noscript>Enable JavaScript for the interactive lab. All profiles are stored locally. Read the <a href="README.md">project guide</a> for the Python examples.</noscript>
+<div id="lab" class="view">
+<div class="intro"><div class="pyOnly"><h1>How does a giant planet cool?</h1>
+<p>Change the starlight. Watch where gas carries heat upward and where radiation takes over.</p></div>
+<div class="jsOnly"><h1>Where does convection begin?</h1>
+<p>Move the slider to solve the atmosphere in JavaScript. Compare the result with Python below.</p></div>
+<button id="reset" class="subtle"><svg><use href="#back"/></svg>Reset</button></div>
+<div class="instrument">
+<div class="world">
+<div class="space" aria-hidden="true"><div id="halo"></div><img src="web/giant.webp" alt=""></div>
+<div class="eyebrow"><span class="point"></span><span class="pyOnly">Synthetic gas giant</span><span class="jsOnly">Live JS · Synthetic</span></div>
+<span class="illustration">Illustration</span>
+<div class="stats">
+<div><small>Intrinsic cooling</small><strong id="cool">6.09</strong> <span>W/m²</span></div>
+<div><small>Intrinsic temperature</small><strong id="tint">101.8</strong> <span>K</span></div>
+</div>
+</div>
+<div class="plotBox">
+<div class="row"><h2>Atmospheric profile</h2><button class="subtle" id="csv" title="Download this profile as CSV"><svg><use href="#down"/></svg>CSV</button></div>
+<div class="tabs" id="metric" role="group" aria-label="Atmospheric profile quantity"><button data-v="flux">Convection</button><button data-v="temp">Temperature</button><button data-v="slope">Gradient</button></div>
+<div class="probeHint">Point, tap or use ← → to inspect a layer</div>
+<div id="graph" class="graph"></div>
+<div id="readout" class="readout"></div>
+</div>
+<div class="controls">
+<div>
+<div class="row"><label for="stellar"><svg><use href="#sun"/></svg>Starlight</label><output id="stemp" for="stellar">130 K</output></div>
+<div class="slider"><button id="play" aria-label="Play starlight sweep" title="Sweep through the grid">▶</button>
+<div class="track"><input id="stellar" type="range" value="130" min="0" max="180" step="2" aria-describedby="tExplain"><div class="ends"><span>0 K</span><span>180 K</span></div></div></div>
+</div>
+<div>
+<div class="row"><span class="label"><svg><use href="#stack"/></svg>Absorption depth</span><span id="kval"></span></div>
+<div id="absorb" class="tabs" role="group" aria-label="Starlight absorption depth"><button data-v="2">Shallow</button><button data-v="1">Middle</button><button data-v="0">Deep</button></div>
+</div>
+</div>
+</div>
+<div id="compare" class="jsOnly comparison">
+<div class="row"><div><div class="eyebrow">Live calculation &nbsp; / &nbsp; saved reference</div>
+<h2>Same atmosphere, two solvers</h2></div>
+<div class="order"><span>Quadrature order</span><div class="tabs" id="order" role="group" aria-label="Quadrature order"><button data-v="12">12</button><button data-v="18">18</button></div></div></div>
+<div class="numbersJS">
+<div><small>PlEvJS · W/m²</small><strong id="liveFlux"></strong></div>
+<div><small>PlEvPy · W/m²</small><strong id="savedFlux"></strong></div>
+<div><small>Relative difference</small><strong id="difference"></strong></div>
+<div><small>JS solve time</small><strong id="elapsed"></strong></div>
+</div>
+<p id="solveCheck" role="status"></p>
+</div>
+<div class="finding"><div><div class="eyebrow" id="findingKey"></div><h2 id="findingTitle"></h2><p id="findingText"></p></div>
+<div class="challenge"><span>Compare at k = 0.10</span><div><button data-run="128">128 K</button><button data-run="130">130 K</button></div></div></div>
+<div class="jsOnly method" id="method">
+<div><div class="eyebrow">Under the hood</div><h2>How PlEvJS finds the boundaries</h2></div>
+<div><p>In this grey model, radiation carries heat until the gas needs convection to help. PlEvJS first tries a single boundary. If that fails, it looks for a convective layer separated from the deep interior by a radiative gap. It checks the temperature gradient and direction of heat flow at sampled depths.</p>
+<p>Within each convective layer, PlEvJS integrates the two streams of thermal radiation numerically. Switch from 12 to 18 points per integration interval to check the sensitivity to quadrature. The timer covers the latest solve, including profile checks, and excludes drawing. It varies with your device.</p>
+<p>The Python calculation uses special functions for those streams. The difference above is |F<sub>JS</sub> / F<sub>Py</sub> − 1| for intrinsic cooling. Agreement checks the arithmetic of one physical model. Neither calculation establishes dynamical stability.</p>
+<p><a href="web/plevjs.js">JavaScript solver</a> · <a href="plevpy/atm.py">Python solver</a> · <a href="tests/plevjs.cjs">Comparison test</a> · <a href="validation/plevjs.txt">Node results</a></p></div>
+</div>
+<details class="how"><summary>What do these controls and measurements mean?</summary>
+<p id="tExplain">Starlight is given as an equivalent temperature T<sub>ext</sub>. The incident flux in this model is σ<sub>SB</sub>T<sub>ext</sub>⁴. The absorption control changes k, the ratio of visible to thermal opacity. At optical depth τ, the remaining downward stellar flux is proportional to exp(−kτ). A smaller k sends the light deeper.</p>
+<p><b>Intrinsic cooling</b> is the heat the interior loses per unit area. Its equivalent temperature is T<sub>int</sub>. The convective flux measures just the part that moving gas carries at each depth. Zero convection means radiation carries the required flux there. Optical depth increases to the right, on a logarithmic scale. The chart starts at τ = 0.1 and ends at the black base at τ = 2,000. The sharp rise in convective flux at the right edge comes from the imposed black lower boundary. Use End and then ← on the chart to inspect it.</p>
+<p>All runs hold T₀ = 508.17882214 K at the base, q = 0.65 and D = 1.5. The illustration is decorative. The controls use 2 K intervals in irradiation and three values of k. <span class="pyOnly">The curves are sampled from the <a href="plevpy/atm.py">Python solver</a>.</span><span class="jsOnly">The profile and CSV come from the current <a href="web/plevjs.js">JavaScript calculation</a>. The comparison uses a saved Python run.</span> Profile lines connect samples within a run. Point or drag along a graph to inspect samples, or focus it and use the arrow keys. <a href="build_lab.py">Grid generator</a> · <a href="validation/lab.json">Solve log</a> · <a href="#case">Equations</a></p></details>
+<div class="under pyOnly">
+<div><div class="eyebrow">All 273 runs</div><h2>Starlight slows the escape of internal heat.</h2><p id="relative"></p><p id="sweepHelp">Drag the dashed line or use ← → to change the starlight. Tap a curve to change the absorption depth. <a href="#lab">See this atmosphere above</a>.</p>
+<a class="forward" href="#puzzle">Try the boundary puzzle <svg><use href="#arrow"/></svg></a></div>
+<div class="sweep"><div class="key"><span>Deep</span><span>Middle</span><span>Shallow</span></div><div id="response" tabindex="0" role="slider" aria-label="Starlight temperature in kelvin" aria-describedby="sweepHelp" aria-valuemin="0" aria-valuemax="180" aria-valuenow="130"></div></div>
+</div>
+</div>
+<div id="evolution" class="view" hidden>
+<div id="evolution-js"></div>
+<div class="intro"><div><h1>Can a cooling giant grow again?</h1>
+<p>Start three identical planets at 1.4 Jupiter radii. Switch on starlight for two of them. Give one an extra source of deep heat.</p></div></div>
+<div class="timeline">
+<div class="row evoTop">
+<div><div class="eyebrow">Illustrative n = 1 polytrope · 1 Jupiter mass</div>
+<p class="pyOnly">Saved Python tracks · adaptive integration</p>
+<p class="jsOnly">Live JavaScript integration · fourth-order Runge–Kutta</p></div>
+<div class="tabs" id="evoMetric" role="group" aria-label="Evolution quantity"><button data-v="0">Radius</button><button data-v="1">Luminosity</button><button data-v="2">Deep temperature</button></div>
+</div>
+<div class="evoControl"><label for="arrival">Switch on at <output id="switchTime" for="arrival">3.00 Gyr</output></label>
+<input id="arrival" type="range" min="0" max="18" step="1" value="12" aria-describedby="evoHint">
+<button class="subtle" id="evoReset"><svg><use href="#back"/></svg>Reset</button></div>
+<div id="evoState" role="status" hidden></div>
+<div id="evoPlot" class="graph" role="slider" tabindex="0" aria-label="Inspect elapsed time" aria-valuemin="0" aria-valuemax="5" aria-describedby="evoHint"></div>
+<div class="row evoHint"><span id="evoHint">Drag the dashed switch line. Point, tap or use ← → to inspect an age.</span>
+<button class="subtle" id="evoCSV"><svg><use href="#down"/></svg>CSV</button></div>
+<div class="evoStats" id="evoStats">
+<div><small>Elapsed time</small><strong id="probeTime"></strong></div>
+<div><small>Isolated</small><strong id="evoDark"></strong></div>
+<div><small>Starlight only</small><strong id="evoLight"></strong></div>
+<div><small>Starlight + deep heat</small><strong id="evoHeat"></strong></div>
+</div></div>
+<div class="evoStory" id="evoStory"><div><div class="eyebrow">From switch-on to 5 Gyr</div><h2 id="growthTitle"></h2></div><p id="growthText"></p></div>
+<p class="evoLimit">These are synthetic cooling histories. The chosen starting radius, opacity and interior set the clock. The elapsed times cannot date a real planet.</p>
+<details class="evoNotes"><summary>What changes at the switch?</summary>
+<p>The isolated planet receives no starlight. For the other two, the incident flux steps from zero to σ<sub>SB</sub>(100 K)⁴ at the selected time. A separate constant power of 10¹⁸ W turns on in the third planet’s convective interior. Its source is unspecified. This is a controlled experiment with fixed mass and no orbital calculation.</p>
+<p>Starlight changes how readily internal heat escapes. With no internal source, a positive intrinsic luminosity always decreases the radius here. When deep power exceeds that luminosity, the planet expands. Radius and deep temperature are continuous through the switch. Intrinsic luminosity excludes reradiated starlight and can jump. The readout at the switch gives the new luminosity. Overlapping curves share the same history.</p></details>
+<details class="evoNotes"><summary>How are the interior and atmosphere coupled?</summary>
+<p>Use a spherical isentropic n = 1 polytrope with a massless atmosphere. Pressure is (K<sub>cold</sub> + K<sub>thermal</sub>)ρ², and T is proportional to K<sub>thermal</sub>ρ. The cold radius is 1 R<sub>J</sub>. The Lane–Emden solution gives K = 2GR²/π and total energy E = −GM²/(2R). We integrate dE/dt = H − L<sub>int</sub> with H the supplied deep power.</p>
+<p>Write r = R/R<sub>J</sub>. Assume τ ∝ P<sup>2/q</sup>/g with q = 0.65, so T⁴ ∝ τ<sup>q</sup> on a convective adiabat. At τ = 2,000 the temperature is 508.17882214 K × u, with u = [(r − 1/r)/(1.2 − 1/1.2)] (1.2/r)<sup>q/2</sup>. This sets a synthetic opacity normalization. The adiabatic gradient d ln T / d ln P is 1/2. The cold pressure term is an idealization of support as thermal pressure declines.</p>
+<p>The atmospheric equations scale in T⁴. With k = 0.10 and D = 1.5 we use F<sub>int</sub> = u⁴ F<sub>grid</sub>(T<sub>ext</sub>/u) and L<sub>int</sub> = 4πR² F<sub>int</sub>. Each solver builds its own 2 K flux table at u = 1 and linearly interpolates within it. These fixed inputs are separate from the atmosphere tab’s controls.</p>
+<p>Python evolves radius with adaptive DOP853. JavaScript builds its table locally with order 12, then integrates inverse radius in 2.5 Myr steps. Both split at switch-on and report every 25 Myr over five billion Julian years. The intermediate lines connect samples.</p>
+<p><a href="plevpy/thermal.py">Python</a> · <a href="web/thermal.js">JavaScript</a> · <a href="build_tracks.py">Grid generator</a> · <a href="tests-plan.md">Criteria</a> · <a href="validation/thermal.txt">Python checks</a> · <a href="validation/thermal-js.txt">Cross-check</a></p>
+</details>
+</div>
+<div id="puzzle" hidden class="view">
+<div class="intro"><div><h1>Which boundary would you trust?</h1><p>Three depths satisfy the same matching equation. Test what each one demands of the rest of the atmosphere.</p></div></div>
+<div class="choices" id="choices" role="group" aria-label="Pick a proposed solution">
+<button data-v="0"><small>01 · Shallow</small>τ = 1.22</button><button data-v="1"><small>02 · Middle</small>τ = 10.85</button><button data-v="2"><small>03 · Deep</small>τ = 55.26</button><button data-v="3"><small>04 · Coupled</small>Three boundaries</button>
+</div>
+<div class="instrument test">
+<div class="explain" aria-live="polite"><div class="eyebrow" id="verdict"></div><h2 id="why"></h2><p id="because"></p><div class="numbers" id="matchVals"></div><button id="advance" class="forward"></button></div>
+<div class="plotBox"><div class="row"><h2 id="testTitle">Physical checks</h2></div>
+<div class="tabs" id="testMetric" role="group" aria-label="Test quantity"><button data-v="flux">Convection</button><button data-v="slope">Gradient</button><button data-v="temp">Temperature</button></div>
+<div class="probeHint">Point, tap or use ← → to inspect a layer</div>
+<div id="testGraph" class="graph"></div><div id="testReadout" class="readout"></div></div>
+</div>
+<div class="under puzzleNote"><div><div class="eyebrow">The two tests</div><h2>Matching at one point isn’t enough.</h2></div><div><p>In a radiative layer the logarithmic slope of T⁴ against optical depth cannot exceed 0.65 in this model. In a convective layer the moving gas must carry heat outward or carry none. Red highlights violations of this particular closure.</p><p>Cases 1–3 fix T<sub>int</sub> at 100 K. Case 4 holds the deep match’s T₀ fixed and solves for T<sub>int</sub>. All four use T<sub>ext</sub> = 130 K and k = 0.1. The rejected cases are diagnostic profiles.</p><a class="forward" href="#case">Follow the calculation <svg><use href="#arrow"/></svg></a></div></div>
+</div>
+<div id="notes" class="view" hidden>
+<aside><div class="eyebrow">Research notes</div>
+<a href="#case">The cooling experiment</a><a href="#proof">Which solution counts?</a><a href="#modern">Code &amp; validation</a><a href="#credits">Credits &amp; sources</a><hr>
+<label class="searchLabel" for="search">Search all notes</label><input type="search" id="search" placeholder="e.g. opacity" autocomplete="off"><div id="hits"></div></aside>
+<article id="reading">
+<section id="case"><div class="k">01 &nbsp; The experiment</div>
+<h2>Three good matches. Three bad atmospheres.</h2>
+
+<p>At what depth does a gas giant start to convect? One way to find out is to pick a depth, join the temperature there to a convective power law, then demand that the upward thermal radiation coming from below match what the gas above requires. In this example three different depths pass that test.</p>
+<p>Now ask each candidate to describe the entire atmosphere. Assume convection continues all the way to the base from each proposed boundary. Here is what breaks.</p>
+<table><thead><tr><th>Match at τ</th><th>Deep T₀</th><th>What goes wrong</th></tr></thead><tbody>
+<tr><td>1.222</td><td>507.25 K</td><td>Convection must carry heat inward near τ = 30, about 11% of the intrinsic flux.</td></tr>
+<tr><td>10.849</td><td>518.17 K</td><td>Some overlying gas is too steep for radiative equilibrium alone. The required convective flux also turns negative below.</td></tr>
+<tr><td>55.265</td><td>508.18 K</td><td>The radiative layer above already exceeds the imposed convective slope near τ = 4.</td></tr>
+</tbody></table>
+<p class="small">Synthetic example with T<sub>int</sub> = 100 K and T<sub>ext</sub> = 130 K. T₀ is evaluated at τ₀ = 2,000. Those are three inferred deep temperatures.</p>
+<h3>Let the upper layer convect, then let it stop</h3>
+<p>Hold the deepest candidate’s T₀ fixed. Keep the starlight unchanged. Solve simultaneously for three interfaces and the escaping intrinsic flux. Heat carried by convection in the upper layer changes the radiation field below it, so splicing together the three old roots would give the wrong answer.</p>
+<p><a href="#puzzle" class="forward">Inspect all four atmospheric profiles →</a></p>
+<p>The coupled model loses <strong>7.41% more intrinsic flux than the rejected deepest match</strong> at this one deep state. T<sub>int</sub> rises from 100 to 101.804 K. The boundaries lie at τ = 1.208, 20.124 and 41.403. This percentage depends on the control, which violates the imposed gradient limit. It is neither an observed effect nor a universal correction.</p>
+<p><a href="#proof">How do we test an entire profile?</a></p></section>
+<section id="proof"><div class="k">02 &nbsp; The physics</div><h2>Which solution counts?</h2>
+<p>At each optical depth, test how steeply temperature changes and which direction energy flows. In a radiative layer, d ln T⁴ / d ln τ must stay at or below q. In a convective layer the slope equals q and the convective flux must be nonnegative. These are assumptions of this closure. Real forced flows can carry heat inward.</p>
+<p>The grey two-stream model follows <a href="https://arxiv.org/abs/1209.1833">Robinson &amp; Catling (2012)</a>. Optical depth τ increases inward. For the boundary puzzle, use diffusivity D = 1.5, visible-to-thermal opacity ratio k = 0.1 and imposed convective slope q = 0.65.</p>
+<p>In units of σ<sub>SB</sub>(100 K)⁴ write I = (T<sub>int</sub>/100 K)⁴, E = 1.3⁴, B = (T/100 K)⁴ and U, V for upward and downward thermal streams. In the upper radiative layer,</p>
+<div class="eq">2B = I(1+Dτ) + E[1+D/k + (k/D−D/k) exp(−kτ)]<br>2U = I(2+Dτ) + E[1+D/k + (1−D/k) exp(−kτ)]<br>U − V + F<sub>c</sub> = I + E exp(−kτ).</div>
+
+<p>The black base at τ₀ = 2,000 gives U(τ₀) = B(τ₀). The arriving downward thermal flux at the top is zero. In a convective interval, B is proportional to τ<sup>q</sup>. Each stream propagates from the edge at which it enters the interval.</p>
+<p>For boundaries a &lt; b &lt; c, the radiative gap from b to c uses the upper radiative functions B, U and V with a common additive offset, fixed by temperature continuity at b. The deep branch is B₀(τ/τ₀)<sup>q</sup>. Match U(a), V(b), B(c) and U(c) to determine a, b, c and I.</p>
+<p>Finding a numerical root does not establish uniqueness or stability. Samples can miss a narrow violation and a scan for sign changes can miss a tangent root. The <a href="#case">rejected profiles</a> show why residuals alone are insufficient.</p></section>
+<section id="modern"><div class="k">03 &nbsp; Implementation</div><h2>Two routes through the same equations</h2>
+<p><a href="plevpy/atm.py">PlEvPy</a> evaluates the transfer kernels with special functions. <a href="web/plevjs.js">PlEvJS</a> integrates along rays using Gauss–Legendre quadrature. Each solves for its own boundaries. <a href="#live">Flip to the live calculation</a> and increase the quadrature order to see how the flux changes.</p>
+<p>The <a href="validation/plevjs.txt">Node comparison</a> checked all 273 cases against Python, from 0 to 180 K in steps of 2 K for k = 0.03, 0.10 and 0.30. The largest relative intrinsic-flux difference was about 1.01 × 10⁻¹². This is a check of the numerical implementations within a common model.</p>
+<h3>From cooling flux to radius</h3>
+<p>In <a href="#evolution">Evolution</a>, the deep temperature and gravity change as the planet contracts. <a href="plevpy/thermal.py">Python evolves radius</a> with adaptive steps. <a href="web/thermal.js">JavaScript evolves inverse radius</a> with fixed steps. The largest relative radius difference in the <a href="validation/thermal-js.txt">39-track comparison</a> was below 7 × 10⁻⁸. The initial comparison failed because the two clocks used different year lengths. Both now use 365.25 days.</p>
+<p>The teaching model has a constant adiabatic logarithmic temperature gradient of 1/2 in pressure coordinates. A giant planet’s actual gradient varies with composition, temperature and pressure. Treat the evolution clock as illustrative.</p>
+<p><a href="README.md">Build instructions</a> · <a href="tests-plan.md">Criteria</a> · <a href="tests/test_science.py">Python tests</a> · <a href="tests/plevjs.cjs">Atmosphere tests</a> · <a href="tests/thermal.cjs">Evolution tests</a></p></section>
+<section id="credits"><div class="k">PlEvPyJS</div><h2>Credits &amp; sources</h2>
+<p>Greg Novak and David S. Spiegel developed <a href="https://github.com/gnovak/plevpy">PlEvPy</a>, short for PLanet EVolution with PYthon. David Spiegel directed the revival and proposed flipping between Python and JavaScript. The atmosphere experiment draws on <a href="https://arxiv.org/abs/1209.1833">Robinson &amp; Catling (2012)</a>.</p>
+<p>OpenAI Codex implemented the modern Python and JavaScript models, site and tests. Claude Code checked the thermal energy and boundary equations. Antigravity tested example atmospheric solutions using other vertical discretizations. These AI-assisted checks cannot validate the physical assumptions.</p>
+<p>The <a href="web/planet.cjs">procedural illustration</a> is decorative. Charts show model output. <a href="https://github.com/dsspiegel/plevpyjs">View the repository</a>.</p></section>
+</article></div>
+</main>
+<footer class="wrap"><span class="pyOnly">PlEvPy &nbsp; · &nbsp; PLanet EVolution with PYthon</span><span class="jsOnly">PlEvJS &nbsp; · &nbsp; Browser atmosphere solver</span><span> <a href="#credits">Credits &amp; sources</a></span></footer>
+<script src="web/models.js"></script>
+<script src="web/plevjs.js"></script>
+<script src="web/tracks.js"></script>
+<script src="web/thermal.js"></script>
+<script src="web/evolution-view.js"></script>
+<script src="web/lab.js"></script>
+</body></html>
